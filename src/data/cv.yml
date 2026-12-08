@@ -48,6 +48,11 @@ cv:
         end_date: present
         
 
+      - company: 70th Condensed Matter Physics Summer School
+        position: Organizing Staff
+        start_date: 2025
+        end_date: 2025
+
       - company: Zen University
         position: Teaching Material Development Assistant
         start_date: 2023.12
