@@ -485,6 +485,8 @@ export const site = {
   publications: {
     /** Heading shown on the English publications page. */
     title: 'publications',
+    /** Open HTTP(S) BibTeX award values as links in publication and presentation lists. */
+    awardLinks: true,
     /**
      * Show badges for individual publication entries.
      * Can be disabled globally here; also toggleable per entry in BibTeX.
@@ -515,6 +517,7 @@ export const site = {
     /** UI labels — override for non-English sites. */
     labels: {
       abstract: 'Abs',
+      award: 'Awarded',
       bibtex: 'Bib',
       arxiv: 'arXiv',
       supp: 'Supp',

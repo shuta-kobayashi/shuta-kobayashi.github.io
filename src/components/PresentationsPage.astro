@@ -90,6 +90,7 @@ const groupedPresentations = groups.map((group) => ({
                 <BibSearch
                   client:load
                   entries={format.entries}
+                  awardLinks={publications.awardLinks}
                   showMonth={presentations.showMonth}
                   groupByYear={!presentations.groupByFormat && presentations.groupByYear}
                   maxAuthorLimit={publications.maxAuthorLimit}

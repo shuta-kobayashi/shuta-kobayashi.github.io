@@ -21,6 +21,7 @@ interface Labels {
   bibtex?: string;
   arxiv?: string;
   supp?: string;
+  award?: string;
   noResults?: string;
 }
 
@@ -37,6 +38,8 @@ interface Props {
   groupByYear?: boolean;
   /** Include the BibTeX month in the displayed date. */
   showMonth?: boolean;
+  /** Open HTTP(S) award values as links instead of expanding their text. */
+  awardLinks?: boolean;
   maxAuthorLimit?: number;
   showThumbnails?: boolean;
   /** Last name to underline in author lists (case-insensitive). */
@@ -69,6 +72,7 @@ function entryUrl(entry: BibEntry): string {
 function PublicationEntry({
   entry,
   showMonth = false,
+  awardLinks = true,
   maxAuthorLimit = 3,
   showThumbnails = true,
   authorLastName = '',
@@ -84,6 +88,8 @@ function PublicationEntry({
 }: {
   entry: BibEntry;
   showMonth?: boolean;
+  /** Open HTTP(S) award values as links instead of expanding their text. */
+  awardLinks?: boolean;
   maxAuthorLimit?: number;
   showThumbnails?: boolean;
   authorLastName?: string;
@@ -125,6 +131,8 @@ function PublicationEntry({
   const video = entry.fields.video ?? '';
   const hasAward = entry.fields.award ?? '';
   const awardName = entry.fields.award_name ?? '';
+  const awardUrl = awardLinks && /^https?:\/\/\S+$/i.test(hasAward) ? hasAward : '';
+  const awardLabel = awardName || labels.award || 'Awarded';
   const bibtex_show = getBoolField(entry, 'bibtex_show');
   const annotation = entry.fields.annotation ?? '';
   const additionalInfo = entry.fields.additional_info ?? '';
@@ -253,15 +261,25 @@ function PublicationEntry({
 
           {/* Link buttons */}
           <div className="links">
-            {hasAward && (
-              <button
-                className="award btn btn-sm z-depth-0"
-                onClick={() => setAwardOpen(!awardOpen)}
-                style={{ cursor: 'pointer', background: 'none' }}
-              >
-                {awardName || 'Awarded'}
-              </button>
-            )}
+            {hasAward &&
+              (awardUrl ? (
+                <a
+                  className="award btn btn-sm z-depth-0"
+                  href={awardUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {awardLabel}
+                </a>
+              ) : (
+                <button
+                  className="award btn btn-sm z-depth-0"
+                  onClick={() => setAwardOpen(!awardOpen)}
+                  style={{ cursor: 'pointer', background: 'none' }}
+                >
+                  {awardLabel}
+                </button>
+              ))}
             {abstract && (
               <button
                 className="abstract btn btn-sm z-depth-0"
@@ -432,7 +450,7 @@ function PublicationEntry({
           )}
 
           {/* Award hidden block */}
-          {hasAward && (
+          {hasAward && !awardUrl && (
             <div className={`award hidden${awardOpen ? 'open' : ''}`}>
               <p>{hasAward}</p>
             </div>
@@ -461,6 +479,7 @@ export function BibSearch({
   entries,
   groupByYear = true,
   showMonth = false,
+  awardLinks = true,
   maxAuthorLimit = 3,
   showThumbnails = true,
   authorLastName = '',
@@ -510,6 +529,7 @@ export function BibSearch({
                   key={entry.key}
                   entry={entry}
                   showMonth={showMonth}
+                  awardLinks={awardLinks}
                   maxAuthorLimit={maxAuthorLimit}
                   showThumbnails={showThumbnails}
                   authorLastName={authorLastName}

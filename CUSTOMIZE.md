@@ -345,8 +345,8 @@ Edit `src/data/papers.bib`. Standard BibTeX format with extra as-folio fields:
   annotation  = {Short note shown below authors as italic tooltip.},
   additional_info = {Workshop version also presented at ICML.},
   preview     = {paper-thumb.jpg},    % relative to publications.previewDir
-  award       = {Best Paper Award},
-  award_name  = {Best Paper},         % short badge label (defaults to award text)
+  award       = {Best Paper Award},  % description text, or an https:// URL
+  award_name  = {Best Paper},         % short badge label (defaults to site.publications.labels.award)
   bibtex_show = {true},               % show Bib button (copies clean BibTeX)
 
   % ── Links ───────────────────────────────────────────────────────────────
@@ -371,6 +371,20 @@ Edit `src/data/papers.bib`. Standard BibTeX format with extra as-folio fields:
 ```
 
 The publication page groups entries by year, newest first. BibTeX is parsed at build time — no runtime dependency.
+
+### Award links
+
+In either `papers.bib` or `presentations.bib`, set `award_name` to the badge label
+and `award` to an HTTP(S) URL to open the award page in a new tab:
+
+```bibtex
+award_name = {Outstanding Poster Award},
+award = {https://example.org/awards},
+```
+
+Plain text in `award` still expands on click. Set
+`site.publications.awardLinks: false` to expand all award values as text instead.
+This setting applies to both publication and presentation lists in both languages.
 
 ### Author highlighting and asset paths
 
