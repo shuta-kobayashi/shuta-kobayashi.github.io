@@ -295,6 +295,18 @@ filename relative to `site.publications.pdfDir` or a full URL. `html` links the
 title to an external event page. Presentation entries do not create publication
 detail pages or appear in Selected Publications.
 
+To make a conference or seminar name clickable, add its HTTP(S) URL separately:
+
+```bibtex
+booktitle = {Seminar or conference name},
+booktitle_url = {https://example.org/event},
+```
+
+This opens the event page in a new tab in both languages. It applies to
+publication lists and detail pages as well, when `booktitle` is the displayed
+venue. Set `site.publications.booktitleLinks: false` to disable these links.
+`booktitle_url` is omitted from copied BibTeX citations.
+
 Add `month = {9}` (or `{09}`, `sep`, `{September}`) alongside `year` to record
 the presentation month. With `site.presentations.sortByMonth: true`, entries in
 each conference/format group appear newest first by year and month. Missing,
@@ -304,12 +316,14 @@ preserve file order. Set this flag to `false` to sort only by year.
 month is present; otherwise only the year is shown. Set it to `false` to always
 display only the year. Both settings apply to English and Japanese pages.
 
-Presentations are grouped into International Conferences and Domestic Conferences
-(Japan), with a continuous list inside each section. Set
+Presentations are grouped into International Conferences, Domestic Conferences
+(Japan), and Seminar (セミナー on Japanese pages). Seminars form a single list
+without Oral/Poster subheadings. Set
 `site.presentations.groupByYear` to `true` to add year headings. Set `keywords = {domestic}` for
 Japanese domestic conferences, or `keywords = {international}` for international
-conferences. Entries without either keyword appear in International Conferences.
-Comma-separated keywords are supported; `domestic` takes precedence. Section
+conferences. Set `keywords = {seminar}` for seminars. Entries without these keywords
+appear in International Conferences. Comma-separated keywords are supported;
+`seminar` takes precedence, followed by `domestic`. Section
 headings are configured in `site.presentations.sections`; set
 `site.presentations.groupByConference` to `false` for a single conference group.
 
@@ -322,6 +336,20 @@ set `groupByFormat` to `false` to return to the continuous list.
 Set the title, metadata description, empty-state label, and thumbnail/venue-badge flag
 in `site.presentations`. Author display and asset directories follow
 `site.publications`. The header link is configured in `site.navbar.items`.
+
+### Inline PDF slides
+
+Set `slides = {seminar-slides.pdf}` on a presentation entry and place the PDF in
+`public/assets/pdf/` (or use a full HTTP(S) PDF URL). With
+`site.presentations.embedSlides: true`, the slide button expands a browser-native
+PDF viewer below that presentation. Only opening the viewer loads the PDF;
+closing it removes the embedded document. A direct link remains available above
+it for mobile browsers or hosts that prevent embedding. Non-PDF slide URLs open
+in a new tab. Set `embedSlides: false` to use direct links for all slides.
+
+English labels are configured in `site.presentations.slideLabels`; Japanese
+labels are in `site.languages.japanese.presentations.slideLabels`. PDF URLs
+must end in `.pdf` (query strings and fragments are supported).
 
 ### Publication records
 

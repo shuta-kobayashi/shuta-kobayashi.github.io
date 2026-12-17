@@ -178,6 +178,18 @@ export function getVenue(entry: BibEntry): string {
   );
 }
 
+/** Get the HTTP(S) link for a displayed booktitle, excluding journal entries. */
+export function getBooktitleUrl(entry: BibEntry): string {
+  if (entry.fields.journal || !entry.fields.booktitle) return '';
+  const url = (entry.fields.booktitle_url ?? '').trim();
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? url : '';
+  } catch {
+    return '';
+  }
+}
+
 /** Get title with LaTeX braces stripped (e.g. {Word} → Word). */
 export function getTitle(entry: BibEntry): string {
   return (entry.fields.title ?? '').replace(/[{}]/g, '');
@@ -204,6 +216,7 @@ export const BIBTEX_INTERNAL_FIELDS = new Set([
   'award_name',
   'bibtex_show',
   'blog',
+  'booktitle_url',
   'code',
   'dimensions',
   'google_scholar_id',

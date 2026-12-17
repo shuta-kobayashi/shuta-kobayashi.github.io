@@ -3,13 +3,42 @@ import { describe, expect, it } from 'vitest';
 import {
   compareDateDescending,
   getAuthors,
+  getBooktitleUrl,
   getBoolField,
+  getCleanBibtex,
   getMonth,
   getTitle,
   getVenue,
   getYear,
   parseBibtex,
 } from './bibtex';
+
+describe('booktitle links', () => {
+  const entry = {
+    type: 'inproceedings',
+    key: 'seminar',
+    fields: { booktitle: 'Seminar', booktitle_url: 'https://example.org/event' },
+  };
+
+  it('reads an event URL and removes display metadata from copied citations', () => {
+    expect(getBooktitleUrl(entry)).toBe('https://example.org/event');
+    expect(getCleanBibtex(entry)).toContain('booktitle = {Seminar}');
+    expect(getCleanBibtex(entry)).not.toContain('booktitle_url');
+  });
+
+  it.each(['javascript:alert(1)', 'data:text/html,test', 'not a URL', 'https://'])(
+    'rejects %s',
+    (url) => {
+      expect(getBooktitleUrl({ ...entry, fields: { ...entry.fields, booktitle_url: url } })).toBe(
+        '',
+      );
+    },
+  );
+
+  it('does not attach the event URL to a journal name', () => {
+    expect(getBooktitleUrl({ ...entry, fields: { ...entry.fields, journal: 'Journal' } })).toBe('');
+  });
+});
 
 describe('presentation dates', () => {
   it.each(['9', '09', 'sep', 'September', 'SEP'])('recognizes month %s', (month) => {

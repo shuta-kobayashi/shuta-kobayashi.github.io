@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 
 import type { CoauthorMap } from '../../utils/authors';
 import { linkAuthors } from '../../utils/authors';
 import type { BibEntry } from '../../utils/bibtex';
 import {
   getAuthors,
+  getBooktitleUrl,
   getBoolField,
   getCleanBibtex,
   getMonth,
@@ -22,6 +23,11 @@ interface Labels {
   arxiv?: string;
   supp?: string;
   award?: string;
+  slides?: string;
+  viewSlides?: string;
+  closeSlides?: string;
+  openSlides?: string;
+  slidesViewer?: string;
   noResults?: string;
 }
 
@@ -40,6 +46,10 @@ interface Props {
   showMonth?: boolean;
   /** Open HTTP(S) award values as links instead of expanding their text. */
   awardLinks?: boolean;
+  /** Link venue names when booktitle_url is provided. */
+  booktitleLinks?: boolean;
+  /** Expand PDF slides in a browser PDF viewer when requested. */
+  embedSlides?: boolean;
   maxAuthorLimit?: number;
   showThumbnails?: boolean;
   /** Last name to underline in author lists (case-insensitive). */
@@ -73,6 +83,8 @@ function PublicationEntry({
   entry,
   showMonth = false,
   awardLinks = true,
+  booktitleLinks = true,
+  embedSlides = false,
   maxAuthorLimit = 3,
   showThumbnails = true,
   authorLastName = '',
@@ -90,6 +102,10 @@ function PublicationEntry({
   showMonth?: boolean;
   /** Open HTTP(S) award values as links instead of expanding their text. */
   awardLinks?: boolean;
+  /** Link venue names when booktitle_url is provided. */
+  booktitleLinks?: boolean;
+  /** Expand PDF slides in a browser PDF viewer when requested. */
+  embedSlides?: boolean;
   maxAuthorLimit?: number;
   showThumbnails?: boolean;
   authorLastName?: string;
@@ -106,6 +122,8 @@ function PublicationEntry({
   const [abstractOpen, setAbstractOpen] = useState(false);
   const [bibtexOpen, setBibtexOpen] = useState(false);
   const [awardOpen, setAwardOpen] = useState(false);
+  const [slidesOpen, setSlidesOpen] = useState(false);
+  const slidesViewerId = useId();
 
   const abbr = entry.fields.abbr ?? '';
   const preview = entry.fields.preview ?? '';
@@ -114,6 +132,7 @@ function PublicationEntry({
   const authorsRaw = getAuthors(entry);
   const authorList = authorsRaw ? authorsRaw.split(', ') : [];
   const venue = getVenue(entry);
+  const venueUrl = booktitleLinks ? getBooktitleUrl(entry) : '';
   const year = getYear(entry);
   const month = showMonth ? getMonth(entry) : 0;
   const date = year ? (month ? `${year}-${String(month).padStart(2, '0')}` : year) : '';
@@ -169,7 +188,9 @@ function PublicationEntry({
   const previewSrc = preview.includes('://') ? preview : `${previewDir}${preview}`;
   const pdfHref = pdfPath.startsWith('http') ? pdfPath : `${pdfDir}${pdfPath}`;
   const suppHref = supp.startsWith('http') ? supp : `${pdfDir}${supp}`;
-  const slidesHref = slides.startsWith('http') ? slides : `${pdfDir}${slides}`;
+  const slidesHref =
+    /^(https?:)?\/\//i.test(slides) || slides.startsWith('/') ? slides : `${pdfDir}${slides}`;
+  const canEmbedSlides = embedSlides && /\.pdf(?:[?#]|$)/i.test(slidesHref);
   const posterHref = poster.startsWith('http') ? poster : `${pdfDir}${poster}`;
 
   const scholarCount = googleScholarId ? citations[googleScholarId] : undefined;
@@ -252,7 +273,17 @@ function PublicationEntry({
           {/* Venue + date + additional_info */}
           {(venue || year) && (
             <div className="periodical">
-              {venue && <em>{venue}</em>}
+              {venue && (
+                <em>
+                  {venueUrl ? (
+                    <a href={venueUrl} target="_blank" rel="noopener noreferrer">
+                      {venue}
+                    </a>
+                  ) : (
+                    venue
+                  )}
+                </em>
+              )}
               {venue && year ? ', ' : ''}
               {date}
               {additionalInfo && <span style={{ marginLeft: '0.25rem' }}> · {additionalInfo}</span>}
@@ -358,16 +389,27 @@ function PublicationEntry({
                 {labels.supp ?? 'Supp'}
               </a>
             )}
-            {slides && (
-              <a
-                href={slidesHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm z-depth-0"
-              >
-                Slides
-              </a>
-            )}
+            {slides &&
+              (canEmbedSlides ? (
+                <button
+                  type="button"
+                  className="btn btn-sm z-depth-0"
+                  aria-expanded={slidesOpen}
+                  aria-controls={slidesViewerId}
+                  onClick={() => setSlidesOpen((open) => !open)}
+                >
+                  {slidesOpen ? labels.closeSlides : labels.viewSlides}
+                </button>
+              ) : (
+                <a
+                  href={slidesHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-sm z-depth-0"
+                >
+                  {labels.slides ?? 'Slides'}
+                </a>
+              ))}
             {poster && (
               <a
                 href={posterHref}
@@ -449,6 +491,23 @@ function PublicationEntry({
             </div>
           )}
 
+          {canEmbedSlides && (
+            <div id={slidesViewerId} className="slides-preview" hidden={!slidesOpen}>
+              {slidesOpen && (
+                <>
+                  <a href={slidesHref} target="_blank" rel="noopener noreferrer">
+                    {labels.openSlides}
+                  </a>
+                  <iframe
+                    src={slidesHref}
+                    title={`${labels.slidesViewer}: ${title}`}
+                    allowFullScreen
+                  />
+                </>
+              )}
+            </div>
+          )}
+
           {/* Award hidden block */}
           {hasAward && !awardUrl && (
             <div className={`award hidden${awardOpen ? 'open' : ''}`}>
@@ -480,6 +539,8 @@ export function BibSearch({
   groupByYear = true,
   showMonth = false,
   awardLinks = true,
+  booktitleLinks = true,
+  embedSlides = false,
   maxAuthorLimit = 3,
   showThumbnails = true,
   authorLastName = '',
@@ -530,6 +591,8 @@ export function BibSearch({
                   entry={entry}
                   showMonth={showMonth}
                   awardLinks={awardLinks}
+                  booktitleLinks={booktitleLinks}
+                  embedSlides={embedSlides}
                   maxAuthorLimit={maxAuthorLimit}
                   showThumbnails={showThumbnails}
                   authorLastName={authorLastName}

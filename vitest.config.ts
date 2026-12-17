@@ -21,6 +21,11 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'happy-dom',
+    environmentOptions: {
+      happyDOM: {
+        settings: { disableIframePageLoading: true },
+      },
+    },
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
     css: false,

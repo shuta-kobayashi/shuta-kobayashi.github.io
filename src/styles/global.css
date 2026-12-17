@@ -905,6 +905,22 @@
     border-color: var(--global-highlight-color, #a00000);
     color: var(--global-highlight-color, #a00000);
   }
+  .publications .slides-preview {
+    margin-top: 0.75rem;
+  }
+  .publications .slides-preview > a {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+  }
+  .publications .slides-preview iframe {
+    display: block;
+    width: 100%;
+    height: clamp(280px, 65vh, 720px);
+    border: 1px solid var(--global-text-color-light);
+    border-radius: 4px;
+    background: var(--global-bg-color);
+  }
   .publications ol.bibliography li .hidden {
     font-size: 0.875rem;
     max-height: 0;

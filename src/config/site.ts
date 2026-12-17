@@ -59,15 +59,23 @@ export const site = {
         /** Use Japanese conference and presentation format headings. */
         localizedHeadings: true,
         /** Conference category headings for the Japanese presentations page. */
-        sections: { international: '国際学会', domestic: '国内学会' },
+        sections: { international: '国際学会', domestic: '国内学会', seminar: 'セミナー' },
         /** Presentation format headings for the Japanese presentations page. */
         formats: { oral: '口頭発表', poster: 'ポスター発表', other: 'その他' },
+        /** PDF slide viewer labels on Japanese presentation pages. */
+        slideLabels: {
+          slides: 'スライド',
+          viewSlides: 'スライドを見る（PDF）',
+          closeSlides: 'スライドを閉じる',
+          openSlides: 'PDFを別タブで開く',
+          slidesViewer: 'スライドPDFビューアー',
+        },
       },
       description:
         '京都大学大学院理学研究科の博士課程に在籍する小林秀太の個人ウェブサイト。非平衡統計力学、確率熱力学、機械学習を研究しています。',
       subtitle: '京都大学大学院 博士後期課程1年 / 非平衡統計力学 · 確率熱力学 · 機械学習',
       photoCaption: 'ボルツマン像、ウィーン · 2026年10月',
-      news: 'ニュース',
+      news: 'おしらせ',
     },
   },
 
@@ -487,6 +495,8 @@ export const site = {
     title: 'publications',
     /** Open HTTP(S) BibTeX award values as links in publication and presentation lists. */
     awardLinks: true,
+    /** Link conference and seminar names using the BibTeX booktitle_url field. */
+    booktitleLinks: true,
     /**
      * Show badges for individual publication entries.
      * Can be disabled globally here; also toggleable per entry in BibTeX.
@@ -518,6 +528,7 @@ export const site = {
     labels: {
       abstract: 'Abs',
       award: 'Awarded',
+      slides: 'Slides',
       bibtex: 'Bib',
       arxiv: 'arXiv',
       supp: 'Supp',
@@ -540,7 +551,7 @@ export const site = {
     title: 'presentations',
     /** Description used in page metadata. */
     description: 'Conference presentations and talks.',
-    /** Group presentations by the international/domestic BibTeX keywords. */
+    /** Group presentations by the international/domestic/seminar BibTeX keywords. */
     groupByConference: true,
     /** Show year headings within conference sections. */
     groupByYear: false,
@@ -556,6 +567,17 @@ export const site = {
     sections: {
       international: 'International Conferences',
       domestic: 'Domestic Conferences (Japan)',
+      seminar: 'Seminar',
+    },
+    /** Expand PDF slides inline on presentation pages; false keeps direct links. */
+    embedSlides: true,
+    /** PDF slide viewer labels on English presentation pages. */
+    slideLabels: {
+      slides: 'Slides',
+      viewSlides: 'View slides (PDF)',
+      closeSlides: 'Close slides',
+      openSlides: 'Open PDF in a new tab',
+      slidesViewer: 'Slide PDF viewer',
     },
     /** Enable thumbnails and venue badges in the presentation list. */
     thumbnails: false,

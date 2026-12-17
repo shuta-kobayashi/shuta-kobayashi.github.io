@@ -22,38 +22,49 @@ const coauthors = (yaml.load(coauthorsRaw) ?? {}) as CoauthorMap;
 const { presentations, publications } = site;
 const japanese = site.languages.japanese.presentations;
 const headings = lang === 'ja' && japanese.localizedHeadings ? japanese : presentations;
-const isDomestic = (entry: (typeof entries)[number]) =>
-  (entry.fields.keywords ?? '')
+const category = (entry: (typeof entries)[number]) => {
+  const keywords = (entry.fields.keywords ?? '')
     .split(',')
-    .some((keyword) => keyword.trim().toLowerCase() === 'domestic');
+    .map((keyword) => keyword.trim().toLowerCase());
+  if (keywords.includes('seminar')) return 'seminar';
+  return keywords.includes('domestic') ? 'domestic' : 'international';
+};
 const groups = presentations.groupByConference
   ? [
       {
         id: 'international',
         title: headings.sections.international,
-        entries: entries.filter((entry) => !isDomestic(entry)),
+        entries: entries.filter((entry) => category(entry) === 'international'),
       },
       {
         id: 'domestic',
         title: headings.sections.domestic,
-        entries: entries.filter(isDomestic),
+        entries: entries.filter((entry) => category(entry) === 'domestic'),
+      },
+      {
+        id: 'seminar',
+        title: headings.sections.seminar,
+        entries: entries.filter((entry) => category(entry) === 'seminar'),
       },
     ]
   : [{ id: 'all', title: '', entries }];
 const groupedPresentations = groups.map((group) => ({
   ...group,
-  formats: presentations.groupByFormat
-    ? Object.entries(headings.formats)
-        .map(([format, title]) => ({
-          id: `${group.id}-${format}`,
-          title,
-          entries: group.entries.filter((entry) => {
-            const value = (entry.fields.abbr ?? '').trim().toLowerCase();
-            return format === 'other' ? value !== 'oral' && value !== 'poster' : value === format;
-          }),
-        }))
-        .filter((format) => format.entries.length > 0)
-    : [{ id: group.id, title: '', entries: group.entries }],
+  formats:
+    presentations.groupByFormat && group.id !== 'seminar'
+      ? Object.entries(headings.formats)
+          .map(([format, title]) => ({
+            id: `${group.id}-${format}`,
+            title,
+            entries: group.entries.filter((entry) => {
+              const value = (entry.fields.abbr ?? '').trim().toLowerCase();
+              return format === 'other'
+                ? !(value in headings.formats) || value === 'other'
+                : value === format;
+            }),
+          }))
+          .filter((format) => format.entries.length > 0)
+      : [{ id: group.id, title: '', entries: group.entries }],
 }));
 ---
 
@@ -90,7 +101,9 @@ const groupedPresentations = groups.map((group) => ({
                 <BibSearch
                   client:load
                   entries={format.entries}
+                  embedSlides={presentations.embedSlides}
                   awardLinks={publications.awardLinks}
+                  booktitleLinks={publications.booktitleLinks}
                   showMonth={presentations.showMonth}
                   groupByYear={!presentations.groupByFormat && presentations.groupByYear}
                   maxAuthorLimit={publications.maxAuthorLimit}
@@ -103,7 +116,11 @@ const groupedPresentations = groups.map((group) => ({
                   }
                   previewDir={withBase(publications.previewDir)}
                   pdfDir={withBase(publications.pdfDir)}
-                  labels={{ ...publications.labels, ...presentations.labels }}
+                  labels={{
+                    ...publications.labels,
+                    ...presentations.labels,
+                    ...(lang === 'ja' ? japanese.slideLabels : presentations.slideLabels),
+                  }}
                   coauthors={coauthors}
                 />
               </div>

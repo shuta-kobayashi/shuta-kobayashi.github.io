@@ -6,7 +6,14 @@ import type { CoauthorMap } from '@utils/authors';
 import { linkAuthors } from '@utils/authors';
 import { withBase } from '@utils/base';
 import type { BibEntry } from '@utils/bibtex';
-import { getAuthors, getCleanBibtex, getTitle, getVenue, getYear } from '@utils/bibtex';
+import {
+  getAuthors,
+  getBooktitleUrl,
+  getCleanBibtex,
+  getTitle,
+  getVenue,
+  getYear,
+} from '@utils/bibtex';
 import yaml from 'js-yaml';
 
 import citationsRaw from '../data/citations.yml?raw';
@@ -23,6 +30,7 @@ const publicationBase = `${site.base}${lang === 'ja' ? '/ja' : ''}/publications/
 const title = getTitle(entry);
 const authorsRaw = getAuthors(entry);
 const venue = getVenue(entry);
+const venueUrl = site.publications.booktitleLinks ? getBooktitleUrl(entry) : '';
 const year = getYear(entry);
 const yearStr = year > 0 ? String(year) : undefined;
 const abstract = entry.fields.abstract;
@@ -190,7 +198,14 @@ const breadcrumbLd = {
           (venue || yearStr) && (
             <em>
               {' '}
-              &middot; {venue}
+              &middot;{' '}
+              {venueUrl ? (
+                <a href={venueUrl} target="_blank" rel="noopener noreferrer">
+                  {venue}
+                </a>
+              ) : (
+                venue
+              )}
               {venue && yearStr ? ', ' : ''}
               {yearStr}
             </em>
